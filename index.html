@@ -8,89 +8,513 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
-      --bg-main: #040711; --bg-card: rgba(12, 19, 36, 0.9); --bg-card-hover: rgba(19, 30, 56, 0.98);
-      --border: rgba(56, 189, 248, 0.25); --neon: #00f0ff; --primary: #0284c7;
-      --green: #10b981; --amber: #f59e0b; --purple: #a855f7; --text: #f8fafc; --muted: #94a3b8; --danger: #ef4444;
+      --bg-main: #040711;
+      --bg-card: rgba(12, 19, 36, 0.92);
+      --bg-card-hover: rgba(19, 30, 56, 0.98);
+      --border: rgba(56, 189, 248, 0.28);
+      --neon: #00f0ff;
+      --primary: #0284c7;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --danger: #ef4444;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-    body { background: var(--bg-main); color: var(--text); line-height: 1.5; padding-bottom: 40px; }
-    header { background: rgba(6, 11, 25, 0.95); border-bottom: 1px solid var(--neon); padding: 15px 20px; position: sticky; top: 0; z-index: 900; }
-    .header-container { max-width: 1360px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-icon { width: 48px; height: 48px; background: linear-gradient(135deg, #00f0ff, #2563eb); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff; }
-    .brand-info h1 { font-size: 1.28rem; font-weight: 800; letter-spacing: 0.8px; }
-    .brand-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 2px; }
-    .brand-badge { background: rgba(0, 240, 255, 0.14); color: var(--neon); font-size: 0.7rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; border: 1px solid rgba(0, 240, 255, 0.35); }
-    .brand-slogan { font-size: 0.8rem; color: #cbd5e1; }
-    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .btn { border: none; border-radius: 9px; padding: 9px 13px; font-size: 0.83rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; color: #fff; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-main);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: rgba(6, 11, 25, 0.96);
+      border-bottom: 1px solid var(--neon);
+      padding: 15px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 900;
+    }
+
+    .header-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #00f0ff, #2563eb);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand-info h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .brand-badge {
+      background: rgba(0, 240, 255, 0.14);
+      color: var(--neon);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+    }
+
+    .brand-slogan {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 9px 13px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #fff;
+    }
+
     .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); }
     .btn-success { background: linear-gradient(135deg, #059669, #10b981); }
     .btn-pdf { background: linear-gradient(135deg, #be123c, #e11d48); }
-    .btn-outline { background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border); color: var(--text); }
-    .btn-outline.active-filter { background: var(--primary); border-color: var(--neon); }
-    .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(244, 63, 94, 0.4); }
-    .container { max-width: 1360px; margin: 20px auto; padding: 0 16px; }
-    .section-title { font-size: 0.98rem; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; color: #e2e8f0; }
-    .modals-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 20px; }
-    .modal-trigger-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 15px; text-align: left; cursor: pointer; color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .modal-trigger-card:hover { background: var(--bg-card-hover); border-color: var(--neon); }
-    .modal-card-left { display: flex; align-items: center; gap: 12px; }
-    .modal-icon-box { width: 44px; height: 44px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; }
+    .btn-outline {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline.active-filter {
+      background: var(--primary);
+      border-color: var(--neon);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(244, 63, 94, 0.4);
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .section-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #e2e8f0;
+    }
+
+    .modals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .modal-trigger-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: 0.2s;
+    }
+
+    .modal-trigger-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--neon);
+      transform: translateY(-2px);
+    }
+
+    .modal-card-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .modal-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
     .icon-rodo { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
     .icon-ferro { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
     .icon-mar { background: rgba(0, 240, 255, 0.18); color: #00f0ff; }
     .icon-aereo { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
+
     .modal-trigger-card h3 { font-size: 0.95rem; margin-bottom: 2px; }
     .modal-trigger-card p { font-size: 0.75rem; color: var(--muted); }
-    .plus-pill { background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.3); width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--neon); }
-    .dialog-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); z-index: 2000; align-items: center; justify-content: center; padding: 14px; overflow-y: auto; }
+
+    .plus-pill {
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--neon);
+      pointer-events: none;
+    }
+
+    .dialog-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.88);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+
     .dialog-backdrop.open { display: flex; }
-    .dialog-box { background: #0a1122; border: 1px solid var(--neon); border-radius: 16px; width: 100%; max-width: 640px; overflow: hidden; }
-    .dialog-header { padding: 15px 18px; background: #0f172a; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
-    .dialog-title-wrap { display: flex; align-items: center; gap: 10px; }
-    .dialog-close { background: #1e293b; border: 1px solid #475569; color: #fff; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; }
+
+    .dialog-box {
+      background: #0a1122;
+      border: 1px solid var(--neon);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 640px;
+      overflow: hidden;
+    }
+
+    .dialog-header {
+      padding: 15px 18px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dialog-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dialog-close {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
     .dialog-body { padding: 16px 18px; }
-    .modal-info-banner { background: rgba(0, 240, 255, 0.08); border-left: 3px solid var(--neon); padding: 10px 12px; border-radius: 8px; font-size: 0.82rem; color: #cbd5e1; margin-bottom: 12px; }
+
+    .modal-info-banner {
+      background: rgba(0, 240, 255, 0.08);
+      border-left: 3px solid var(--neon);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+    }
+
     .form-group { margin-bottom: 11px; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 580px) { .form-row { grid-template-columns: 1fr; } }
-    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-    input, select { width: 100%; background: #040711; border: 1px solid var(--border); color: #fff; padding: 9px 10px; border-radius: 8px; font-size: 0.88rem; }
-    .simulation-summary { background: #0f172a; border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 10px; padding: 11px; margin-top: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 580px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      background: #040711;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .simulation-summary {
+      background: #0f172a;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 10px;
+      padding: 11px;
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
     .sim-item span { display: block; font-size: 0.72rem; color: var(--muted); }
     .sim-item strong { font-size: 0.95rem; color: var(--neon); }
-    .dialog-footer { padding: 13px 18px; background: #060b19; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 12px; margin-bottom: 20px; }
-    .kpi-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 15px; }
-    .kpi-header { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.76rem; font-weight: 600; margin-bottom: 6px; }
+
+    .dialog-footer {
+      padding: 13px 18px;
+      background: #060b19;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+    }
+
+    .kpi-header {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
     .kpi-value { font-size: 1.4rem; font-weight: 800; color: #fff; }
     .kpi-sub { font-size: 0.75rem; color: #34d399; margin-top: 4px; }
-    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 20px; }
-    .map-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
-    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-    .filter-pills .btn { padding: 5px 11px; font-size: 0.78rem; border-radius: 999px; }
-    #map { width: 100%; height: 390px; border-radius: 12px; border: 1px solid rgba(0, 240, 255, 0.3); background: #040711; overflow: hidden; }
-    .map-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 0.8rem; color: var(--muted); }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .map-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-pills .btn {
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      border-radius: 999px;
+    }
+
+    #map {
+      width: 100%;
+      height: 390px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      background: #040711;
+      overflow: hidden;
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
     .legend-group { display: flex; flex-wrap: wrap; gap: 14px; }
     .legend-item { display: flex; align-items: center; gap: 6px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-    .tabs-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-    .tab-btn { background: rgba(15, 23, 42, 0.6); border: 1px solid transparent; color: var(--muted); padding: 8px 13px; border-radius: 9px; cursor: pointer; font-weight: 600; font-size: 0.83rem; display: flex; align-items: center; gap: 6px; }
-    .tab-btn.active { background: var(--primary); border-color: var(--neon); color: #fff; }
+
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 8px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.83rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--neon);
+      color: #fff;
+    }
+
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
+
     .table-responsive { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid rgba(56, 189, 248, 0.14); }
-    th { color: #7dd3fc; font-size: 0.74rem; text-transform: uppercase; background: rgba(4, 7, 17, 0.7); }
-    .badge { padding: 4px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+    }
+
+    th {
+      color: #7dd3fc;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      background: rgba(4, 7, 17, 0.7);
+    }
+
+    .badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
     .status-transito { background: rgba(0, 240, 255, 0.14); color: #00f0ff; }
     .status-entregue { background: rgba(16, 185, 129, 0.16); color: #34d399; }
     .status-aguardando { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+
     .action-icons { display: flex; gap: 5px; }
-    .icon-btn { background: #040711; border: 1px solid var(--border); color: #fff; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-    .toast-banner { position: fixed; bottom: 18px; right: 18px; background: #0a1122; border-left: 4px solid var(--neon); border: 1px solid var(--neon); color: #fff; padding: 12px 16px; border-radius: 10px; z-index: 3000; font-size: 0.84rem; max-width: 350px; display: none; }
+
+    .icon-btn {
+      background: #040711;
+      border: 1px solid var(--border);
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn i { pointer-events: none; }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #0a1122;
+      border-left: 4px solid var(--neon);
+      border: 1px solid var(--neon);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      z-index: 3000;
+      font-size: 0.84rem;
+      max-width: 350px;
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -108,52 +532,97 @@
         </div>
       </div>
       <div class="header-actions">
-        <button type="button" class="btn btn-pdf" onclick="baixarPDFGeral()"><i class="fa-solid fa-file-pdf"></i> Baixar PDF</button>
-        <button type="button" class="btn btn-success" onclick="compartilharPDFWhatsAppGeral()"><i class="fa-brands fa-whatsapp"></i> PDF WhatsApp</button>
-        <button type="button" class="btn btn-primary" onclick="compartilharPDFEmailGeral()"><i class="fa-solid fa-envelope"></i> PDF E-mail</button>
-        <button type="button" class="btn btn-danger" onclick="resetarSistema()"><i class="fa-solid fa-rotate-left"></i> Resetar</button>
+        <button type="button" class="btn btn-pdf" id="btn-pdf-geral">
+          <i class="fa-solid fa-file-pdf"></i> Baixar PDF
+        </button>
+        <button type="button" class="btn btn-success" id="btn-wa-geral">
+          <i class="fa-brands fa-whatsapp"></i> PDF WhatsApp
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-email-geral">
+          <i class="fa-solid fa-envelope"></i> PDF E-mail
+        </button>
+        <button type="button" class="btn btn-danger" id="btn-reset-geral">
+          <i class="fa-solid fa-rotate-left"></i> Resetar
+        </button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <div class="section-title"><i class="fa-solid fa-microchip" style="color:var(--neon);"></i><span>Toque em um Modal para Cadastrar Carga, Rota e Custos</span></div>
+    <div class="section-title">
+      <i class="fa-solid fa-microchip" style="color:var(--neon);"></i>
+      <span>Toque em um Modal para Cadastrar Carga, Rota e Custos</span>
+    </div>
 
     <div class="modals-grid">
-      <button type="button" class="modal-trigger-card" onclick="abrirDialogoModal('rodoviario')">
-        <div class="modal-card-left"><div class="modal-icon-box icon-rodo"><i class="fa-solid fa-truck-fast"></i></div><div><h3>Transporte Rodoviário</h3><p>Lançar carga, rota e frete</p></div></div>
+      <button type="button" class="modal-trigger-card" data-modal="rodoviario">
+        <div class="modal-card-left">
+          <div class="modal-icon-box icon-rodo"><i class="fa-solid fa-truck-fast"></i></div>
+          <div><h3>Transporte Rodoviário</h3><p>Lançar carga, rota e frete</p></div>
+        </div>
         <div class="plus-pill"><i class="fa-solid fa-plus"></i></div>
       </button>
-      <button type="button" class="modal-trigger-card" onclick="abrirDialogoModal('ferroviario')">
-        <div class="modal-card-left"><div class="modal-icon-box icon-ferro"><i class="fa-solid fa-train-subway"></i></div><div><h3>Transporte Ferroviário</h3><p>Lançar vagão/lote e corredor</p></div></div>
+
+      <button type="button" class="modal-trigger-card" data-modal="ferroviario">
+        <div class="modal-card-left">
+          <div class="modal-icon-box icon-ferro"><i class="fa-solid fa-train-subway"></i></div>
+          <div><h3>Transporte Ferroviário</h3><p>Lançar vagão/lote e corredor</p></div>
+        </div>
         <div class="plus-pill"><i class="fa-solid fa-plus"></i></div>
       </button>
-      <button type="button" class="modal-trigger-card" onclick="abrirDialogoModal('maritimo')">
-        <div class="modal-card-left"><div class="modal-icon-box icon-mar"><i class="fa-solid fa-ship"></i></div><div><h3>Transporte Marítimo</h3><p>Lançar cabotagem e portos</p></div></div>
+
+      <button type="button" class="modal-trigger-card" data-modal="maritimo">
+        <div class="modal-card-left">
+          <div class="modal-icon-box icon-mar"><i class="fa-solid fa-ship"></i></div>
+          <div><h3>Transporte Marítimo</h3><p>Lançar cabotagem e portos</p></div>
+        </div>
         <div class="plus-pill"><i class="fa-solid fa-plus"></i></div>
       </button>
-      <button type="button" class="modal-trigger-card" onclick="abrirDialogoModal('aereo')">
-        <div class="modal-card-left"><div class="modal-icon-box icon-aereo"><i class="fa-solid fa-plane-departure"></i></div><div><h3>Transporte Aéreo</h3><p>Lançar carga expressa aérea</p></div></div>
+
+      <button type="button" class="modal-trigger-card" data-modal="aereo">
+        <div class="modal-card-left">
+          <div class="modal-icon-box icon-aereo"><i class="fa-solid fa-plane-departure"></i></div>
+          <div><h3>Transporte Aéreo</h3><p>Lançar carga expressa aérea</p></div>
+        </div>
         <div class="plus-pill"><i class="fa-solid fa-plus"></i></div>
       </button>
     </div>
 
     <div class="kpi-grid">
-      <div class="kpi-card"><div class="kpi-header"><span>Operações Ativas</span><i class="fa-solid fa-boxes-stacked" style="color:var(--neon);"></i></div><div class="kpi-value" id="kpi-total-ops">0</div><div class="kpi-sub" id="kpi-em-transito">0 em trânsito</div></div>
-      <div class="kpi-card"><div class="kpi-header"><span>Volume Transportado</span><i class="fa-solid fa-weight-hanging" style="color:#34d399;"></i></div><div class="kpi-value" id="kpi-peso-total">0 t</div><div class="kpi-sub">Carga consolidada</div></div>
-      <div class="kpi-card"><div class="kpi-header"><span>Custo Operacional Total</span><i class="fa-solid fa-coins" style="color:#fbbf24;"></i></div><div class="kpi-value" id="kpi-custo-total">R$ 0,00</div><div class="kpi-sub" id="kpi-custo-medio">Média: R$ 0,00</div></div>
-      <div class="kpi-card"><div class="kpi-header"><span>Eficiência (OTIF)</span><i class="fa-solid fa-gauge-high" style="color:#c084fc;"></i></div><div class="kpi-value">96,8%</div><div class="kpi-sub">Operação multimodal ativa</div></div>
+      <div class="kpi-card">
+        <div class="kpi-header"><span>Operações Ativas</span><i class="fa-solid fa-boxes-stacked" style="color:var(--neon);"></i></div>
+        <div class="kpi-value" id="kpi-total-ops">0</div>
+        <div class="kpi-sub" id="kpi-em-transito">0 em trânsito</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-header"><span>Volume Transportado</span><i class="fa-solid fa-weight-hanging" style="color:#34d399;"></i></div>
+        <div class="kpi-value" id="kpi-peso-total">0 t</div>
+        <div class="kpi-sub">Carga consolidada</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-header"><span>Custo Operacional Total</span><i class="fa-solid fa-coins" style="color:#fbbf24;"></i></div>
+        <div class="kpi-value" id="kpi-custo-total">R$ 0,00</div>
+        <div class="kpi-sub" id="kpi-custo-medio">Média: R$ 0,00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-header"><span>Eficiência (OTIF)</span><i class="fa-solid fa-gauge-high" style="color:#c084fc;"></i></div>
+        <div class="kpi-value">96,8%</div>
+        <div class="kpi-sub">Operação multimodal ativa</div>
+      </div>
     </div>
 
     <div class="card">
       <div class="map-toolbar">
-        <div class="section-title" style="margin-bottom:0;"><i class="fa-solid fa-map-location-dot" style="color:#34d399;"></i><span>Mapa Interativo de Rotas & Rastreamento</span></div>
+        <div class="section-title" style="margin-bottom:0;">
+          <i class="fa-solid fa-map-location-dot" style="color:#34d399;"></i>
+          <span>Mapa Interativo de Rotas & Rastreamento</span>
+        </div>
         <div class="filter-pills">
-          <button type="button" class="btn btn-outline active-filter" id="filtro-todos" onclick="filtrarMapa('todos')">Todos</button>
-          <button type="button" class="btn btn-outline" id="filtro-rodoviario" onclick="filtrarMapa('rodoviario')">Rodoviário</button>
-          <button type="button" class="btn btn-outline" id="filtro-ferroviario" onclick="filtrarMapa('ferroviario')">Ferroviário</button>
-          <button type="button" class="btn btn-outline" id="filtro-maritimo" onclick="filtrarMapa('maritimo')">Marítimo</button>
-          <button type="button" class="btn btn-outline" id="filtro-aereo" onclick="filtrarMapa('aereo')">Aéreo</button>
+          <button type="button" class="btn btn-outline active-filter" data-filter="todos">Todos</button>
+          <button type="button" class="btn btn-outline" data-filter="rodoviario">Rodoviário</button>
+          <button type="button" class="btn btn-outline" data-filter="ferroviario">Ferroviário</button>
+          <button type="button" class="btn btn-outline" data-filter="maritimo">Marítimo</button>
+          <button type="button" class="btn btn-outline" data-filter="aereo">Aéreo</button>
         </div>
       </div>
       <div id="map"></div>
@@ -170,62 +639,143 @@
 
     <div class="card">
       <div class="tabs-bar">
-        <button type="button" class="tab-btn active" onclick="trocarAba('tab-cargas', this)"><i class="fa-solid fa-truck-ramp-box"></i> Rastreamento & Custos</button>
-        <button type="button" class="tab-btn" onclick="trocarAba('tab-docs', this)"><i class="fa-solid fa-file-invoice-dollar"></i> Documentos Fiscais</button>
-        <button type="button" class="tab-btn" onclick="trocarAba('tab-parceiros', this)"><i class="fa-solid fa-handshake"></i> Parceiros</button>
+        <button type="button" class="tab-btn active" data-tab="tab-cargas">
+          <i class="fa-solid fa-truck-ramp-box"></i> Rastreamento & Custos
+        </button>
+        <button type="button" class="tab-btn" data-tab="tab-docs">
+          <i class="fa-solid fa-file-invoice-dollar"></i> Documentos Fiscais
+        </button>
+        <button type="button" class="tab-btn" data-tab="tab-parceiros">
+          <i class="fa-solid fa-handshake"></i> Parceiros
+        </button>
       </div>
+
       <div id="tab-cargas" class="tab-panel active">
         <div class="table-responsive">
-          <table><thead><tr><th>Código</th><th>Modal</th><th>Rota (Origem → Destino)</th><th>Mercadoria / Peso</th><th>Distância / Prazo</th><th>Custo</th><th>Status</th><th>Ações & PDF</th></tr></thead><tbody id="tabela-operacoes"></tbody></table>
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Modal</th>
+                <th>Rota (Origem → Destino)</th>
+                <th>Mercadoria / Peso</th>
+                <th>Distância / Prazo</th>
+                <th>Custo</th>
+                <th>Status</th>
+                <th>Ações & PDF</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-operacoes"></tbody>
+          </table>
         </div>
       </div>
+
       <div id="tab-docs" class="tab-panel">
         <div class="table-responsive">
-          <table><thead><tr><th>Operação</th><th>Modal</th><th>Documento</th><th>Manifesto</th><th>Status</th><th>PDF</th></tr></thead><tbody id="tabela-documentos"></tbody></table>
+          <table>
+            <thead>
+              <tr>
+                <th>Operação</th>
+                <th>Modal</th>
+                <th>Documento</th>
+                <th>Manifesto</th>
+                <th>Status</th>
+                <th>PDF</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-documentos"></tbody>
+          </table>
         </div>
       </div>
+
       <div id="tab-parceiros" class="tab-panel">
         <div class="table-responsive">
-          <table><thead><tr><th>Parceiro</th><th>Modal</th><th>Rota</th><th>Custo</th><th>Compartilhar PDF</th></tr></thead><tbody id="tabela-parceiros"></tbody></table>
+          <table>
+            <thead>
+              <tr>
+                <th>Parceiro</th>
+                <th>Modal</th>
+                <th>Rota</th>
+                <th>Custo</th>
+                <th>Compartilhar PDF</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-parceiros"></tbody>
+          </table>
         </div>
       </div>
     </div>
   </main>
 
-  <div class="dialog-backdrop" id="modal-dialog" onclick="fecharSeClicarFora(event)">
+  <div class="dialog-backdrop" id="modal-dialog">
     <div class="dialog-box">
       <div class="dialog-header">
         <div class="dialog-title-wrap">
           <div class="modal-icon-box icon-rodo" id="dlg-icon-box"><i class="fa-solid fa-truck-fast" id="dlg-icon"></i></div>
-          <div><h3 id="dlg-title">Nova Operação</h3><small style="color:#94a3b8;">Preencha os dados da carga e destino</small></div>
+          <div>
+            <h3 id="dlg-title">Nova Operação</h3>
+            <small style="color:#94a3b8;">Preencha os dados da carga e destino</small>
+          </div>
         </div>
-        <button type="button" class="dialog-close" onclick="fecharDialogoModal()"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" class="dialog-close" id="btn-fechar-x"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <form id="form-dialog-operacao" onsubmit="salvarNovaOperacao(event)">
+
+      <form id="form-dialog-operacao">
         <div class="dialog-body">
           <div class="modal-info-banner" id="dlg-descricao"></div>
           <input type="hidden" id="dlg-modal-tipo" value="rodoviario" />
+
           <div class="form-row">
-            <div class="form-group"><label for="dlg-codigo">Código da Operação</label><input type="text" id="dlg-codigo" required /></div>
-            <div class="form-group"><label for="dlg-parceiro">Transportadora / Operador</label><input type="text" id="dlg-parceiro" placeholder="Ex: Expresso Nordeste" required /></div>
+            <div class="form-group">
+              <label for="dlg-codigo">Código da Operação</label>
+              <input type="text" id="dlg-codigo" required />
+            </div>
+            <div class="form-group">
+              <label for="dlg-parceiro">Transportadora / Operador</label>
+              <input type="text" id="dlg-parceiro" placeholder="Ex: Expresso Nordeste" required />
+            </div>
           </div>
+
           <div class="form-row">
-            <div class="form-group"><label for="dlg-carga">Carga Transportada</label><input type="text" id="dlg-carga" placeholder="Ex: Contêiner Refrigerado" required /></div>
-            <div class="form-group"><label for="dlg-peso">Peso (Toneladas)</label><input type="number" id="dlg-peso" value="15" min="0.1" step="0.1" oninput="atualizarSimulacaoDialogo()" required /></div>
+            <div class="form-group">
+              <label for="dlg-carga">Carga Transportada</label>
+              <input type="text" id="dlg-carga" placeholder="Ex: Contêiner Refrigerado" required />
+            </div>
+            <div class="form-group">
+              <label for="dlg-peso">Peso (Toneladas)</label>
+              <input type="number" id="dlg-peso" value="15" min="0.1" step="0.1" required />
+            </div>
           </div>
+
           <div class="form-row">
-            <div class="form-group"><label for="dlg-origem">Estado / Hub de Origem</label><select id="dlg-origem" onchange="atualizarSimulacaoDialogo()"></select></div>
-            <div class="form-group"><label for="dlg-destino">Estado / Hub de Destino</label><select id="dlg-destino" onchange="atualizarSimulacaoDialogo()"></select></div>
+            <div class="form-group">
+              <label for="dlg-origem">Estado / Hub de Origem</label>
+              <select id="dlg-origem"></select>
+            </div>
+            <div class="form-group">
+              <label for="dlg-destino">Estado / Hub de Destino</label>
+              <select id="dlg-destino"></select>
+            </div>
           </div>
-          <div class="form-group"><label for="dlg-status">Status da Viagem</label><select id="dlg-status"><option value="Em Trânsito">Em Trânsito</option><option value="Aguardando Embarque">Aguardando Embarque</option><option value="Entregue">Entregue</option></select></div>
+
+          <div class="form-group">
+            <label for="dlg-status">Status da Viagem</label>
+            <select id="dlg-status">
+              <option value="Em Trânsito">Em Trânsito</option>
+              <option value="Aguardando Embarque">Aguardando Embarque</option>
+              <option value="Entregue">Entregue</option>
+            </select>
+          </div>
+
           <div class="simulation-summary">
             <div class="sim-item"><span>Distância</span><strong id="sim-distancia">0 km</strong></div>
             <div class="sim-item"><span>Prazo Est.</span><strong id="sim-prazo">0 dias</strong></div>
             <div class="sim-item"><span>Custo Viagem</span><strong id="sim-custo" style="color:#34d399;">R$ 0,00</strong></div>
           </div>
         </div>
+
         <div class="dialog-footer">
-          <button type="button" class="btn btn-outline" onclick="fecharDialogoModal()">Cancelar</button>
+          <button type="button" class="btn btn-outline" id="btn-cancelar-dlg">Cancelar</button>
           <button type="submit" class="btn btn-primary"><i class="fa-solid fa-map-pin"></i> Traçar Rota no Mapa</button>
         </div>
       </form>
@@ -266,15 +816,85 @@
     ];
 
     const CONFIG_MODAIS = {
-      rodoviario: { titulo: 'Transporte Rodoviário', icone: 'fa-truck-fast', classeIcone: 'icon-rodo', cor: '#3b82f6', velocidadeMediaKmDia: 550, tarifaTonKm: 1.45, taxaFixa: 480, doc: 'CT-e + MDF-e + CIOT', descricao: 'Transferências interestaduais rápidas, coleta e entrega porta a porta com cálculo baseado em distância rodoviária e peso.' },
-      ferroviario: { titulo: 'Transporte Ferroviário', icone: 'fa-train-subway', classeIcone: 'icon-ferro', cor: '#f59e0b', velocidadeMediaKmDia: 420, tarifaTonKm: 0.55, taxaFixa: 950, doc: 'CT-e Ferroviário + TIF', descricao: 'Alta capacidade para grandes lotes, granéis e contêineres em corredores ferroviários de longa distância.' },
-      maritimo: { titulo: 'Transporte Marítimo', icone: 'fa-ship', classeIcone: 'icon-mar', cor: '#00f0ff', velocidadeMediaKmDia: 680, tarifaTonKm: 0.42, taxaFixa: 1550, doc: 'Bill of Lading (BL) + CE-Mercante', descricao: 'Cabotagem entre portos brasileiros e longo curso com taxas portuárias (THC) e frete marítimo.' },
-      aereo: { titulo: 'Transporte Aéreo', icone: 'fa-plane-departure', classeIcone: 'icon-aereo', cor: '#a855f7', velocidadeMediaKmDia: 2400, tarifaTonKm: 4.90, taxaFixa: 1150, doc: 'AWB / e-AWB + CT-e Aéreo', descricao: 'Velocidade máxima para cargas urgentes, perecíveis e alto valor agregado entre aeroportos.' }
+      rodoviario: {
+        titulo: 'Transporte Rodoviário',
+        icone: 'fa-truck-fast',
+        classeIcone: 'icon-rodo',
+        cor: '#3b82f6',
+        velocidadeMediaKmDia: 550,
+        tarifaTonKm: 1.45,
+        taxaFixa: 480,
+        doc: 'CT-e + MDF-e + CIOT',
+        descricao: 'Transferências interestaduais rápidas, coleta e entrega porta a porta com cálculo baseado em distância rodoviária e peso.'
+      },
+      ferroviario: {
+        titulo: 'Transporte Ferroviário',
+        icone: 'fa-train-subway',
+        classeIcone: 'icon-ferro',
+        cor: '#f59e0b',
+        velocidadeMediaKmDia: 420,
+        tarifaTonKm: 0.55,
+        taxaFixa: 950,
+        doc: 'CT-e Ferroviário + TIF',
+        descricao: 'Alta capacidade para grandes lotes, granéis e contêineres em corredores ferroviários de longa distância.'
+      },
+      maritimo: {
+        titulo: 'Transporte Marítimo',
+        icone: 'fa-ship',
+        classeIcone: 'icon-mar',
+        cor: '#00f0ff',
+        velocidadeMediaKmDia: 680,
+        tarifaTonKm: 0.42,
+        taxaFixa: 1550,
+        doc: 'Bill of Lading (BL) + CE-Mercante',
+        descricao: 'Cabotagem entre portos brasileiros e longo curso com taxas portuárias (THC) e frete marítimo.'
+      },
+      aereo: {
+        titulo: 'Transporte Aéreo',
+        icone: 'fa-plane-departure',
+        classeIcone: 'icon-aereo',
+        cor: '#a855f7',
+        velocidadeMediaKmDia: 2400,
+        tarifaTonKm: 4.90,
+        taxaFixa: 1150,
+        doc: 'AWB / e-AWB + CT-e Aéreo',
+        descricao: 'Velocidade máxima para cargas urgentes, perecíveis e alto valor agregado entre aeroportos.'
+      }
     };
 
     const DADOS_INICIAIS = [
-      { id: 1, codigo: 'CGT-101', modal: 'maritimo', origemNome: 'Pecém, CE (Complexo Portuário)', origemCoords: [-3.5681, -38.8117], destinoNome: 'Santos, SP (Porto de Santos)', destinoCoords: [-23.9608, -46.3336], carga: 'Contêiner Equipamentos HVAC', peso: 24, distancia: 2785, prazoDias: 5, custo: 29622.80, parceiro: 'Aliança Navegação', status: 'Em Trânsito' },
-      { id: 2, codigo: 'CGT-102', modal: 'rodoviario', origemNome: 'Fortaleza, CE (Porto Mucuripe)', origemCoords: [-3.7319, -38.5267], destinoNome: 'Recife, PE (Porto de Suape)', destinoCoords: [-8.0476, -34.8770], carga: 'Insumos Industriais', peso: 14, distancia: 745, prazoDias: 2, custo: 15603.50, parceiro: 'Expresso Nordeste', status: 'Em Trânsito' }
+      {
+        id: 1,
+        codigo: 'CGT-101',
+        modal: 'maritimo',
+        origemNome: 'Pecém, CE (Complexo Portuário)',
+        origemCoords: [-3.5681, -38.8117],
+        destinoNome: 'Santos, SP (Porto de Santos)',
+        destinoCoords: [-23.9608, -46.3336],
+        carga: 'Contêiner Equipamentos HVAC',
+        peso: 24,
+        distancia: 2785,
+        prazoDias: 5,
+        custo: 29622.80,
+        parceiro: 'Aliança Navegação',
+        status: 'Em Trânsito'
+      },
+      {
+        id: 2,
+        codigo: 'CGT-102',
+        modal: 'rodoviario',
+        origemNome: 'Fortaleza, CE (Porto Mucuripe)',
+        origemCoords: [-3.7319, -38.5267],
+        destinoNome: 'Recife, PE (Porto de Suape)',
+        destinoCoords: [-8.0476, -34.8770],
+        carga: 'Insumos Industriais',
+        peso: 14,
+        distancia: 745,
+        prazoDias: 2,
+        custo: 15603.50,
+        parceiro: 'Expresso Nordeste',
+        status: 'Em Trânsito'
+      }
     ];
 
     let operacoes = [];
@@ -282,14 +902,12 @@
     let map = null;
     let camadaRotas = null;
 
-    function iniciarApp() {
-      preencherSelectsLocalidades();
-      carregarDados();
-      inicializarMapa();
-      atualizarInterface();
+    function formatarMoeda(valor) {
+      return Number(valor || 0).toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
     }
-
-    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', iniciarApp); } else { iniciarApp(); }
 
     function mostrarAviso(texto) {
       const toast = document.getElementById('toast-msg');
@@ -297,72 +915,47 @@
       toast.innerHTML = texto;
       toast.style.display = 'block';
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 4500);
+      window._toastTimer = setTimeout(() => {
+        toast.style.display = 'none';
+      }, 4500);
     }
 
     function preencherSelectsLocalidades() {
       const selOrigem = document.getElementById('dlg-origem');
       const selDestino = document.getElementById('dlg-destino');
       if (!selOrigem || !selDestino) return;
-      selOrigem.innerHTML = ''; selDestino.innerHTML = '';
-      POLOS_BRASIL.forEach((polo, index) => {
-        const val = `${polo.nome}|${polo.lat}\vert{}${polo.lon}`;
-        selOrigem.add(new Option(polo.nome, val));
-        selDestino.add(new Option(polo.nome, val));
-        if (index === 2) selDestino.selectedIndex = 2;
-      });
+      selOrigem.innerHTML = '';
+      selDestino.innerHTML = '';
+      POLOS_BRASIL.forEach((polo, idx) => {
+        const val = `${polo.nome}\vert{}${polo.lat}|${polo.lon}`; selOrigem.add(new Option(polo.nome, val)); selDestino.add(new Option(polo.nome, val)); if (idx === 2) selDestino.selectedIndex = 2; }); }  function carregarDados() { try { const salvo = localStorage.getItem('conectaone_tms_v4'); operacoes = salvo ? JSON.parse(salvo) : [...DADOS_INICIAIS]; } catch (e) { operacoes = [...DADOS_INICIAIS]; } }  function salvarDados() { try { localStorage.setItem('conectaone_tms_v4', JSON.stringify(operacoes)); } catch (e) {} }  function calcularDistanciaKm(lat1, lon1, lat2, lon2, modal) { if (lat1 === lat2 && lon1 === lon2) return 85; const R = 6371; const dLat = (lat2 - lat1) * Math.PI / 180; const dLon = (lon2 - lon1) * Math.PI / 180; const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2; const fator = modal === 'aereo' ? 1.05 : (modal === 'maritimo' ? 1.25 : 1.18); return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * fator); }  function atualizarSimulacaoDialogo() { const modal = document.getElementById('dlg-modal-tipo').value; const cfg = CONFIG_MODAIS[modal]; const origem = document.getElementById('dlg-origem').value.split('\vert{}'); const destino = document.getElementById('dlg-destino').value.split('\vert{}'); const peso = parseFloat(document.getElementById('dlg-peso').value) \vert{}\vert{} 0.1;  const dist = calcularDistanciaKm( parseFloat(origem[1]), parseFloat(origem[2]), parseFloat(destino[1]), parseFloat(destino[2]), modal ); const prazoDias = Math.max(1, Math.ceil(dist / cfg.velocidadeMediaKmDia)); const custo = cfg.taxaFixa + (dist * peso * cfg.tarifaTonKm);  document.getElementById('sim-distancia').textContent = `${dist.toLocaleString('pt-BR')} km`;
+      document.getElementById('sim-prazo').textContent = `${prazoDias}${prazoDias === 1 ? 'dia' : 'dias'}`;
+      document.getElementById('sim-custo').textContent = formatarMoeda(custo);
+      return { dist, prazoDias, custo };
     }
-
-    function carregarDados() {
-      try { const salvo = localStorage.getItem('conectaone_tms_final'); operacoes = salvo ? JSON.parse(salvo) : [...DADOS_INICIAIS]; }
-      catch (e) { operacoes = [...DADOS_INICIAIS]; }
-    }
-
-    function salvarDados() { try { localStorage.setItem('conectaone_tms_final', JSON.stringify(operacoes)); } catch (e) {} }
 
     function abrirDialogoModal(modalKey) {
       const cfg = CONFIG_MODAIS[modalKey];
       if (!cfg) return;
       document.getElementById('dlg-modal-tipo').value = modalKey;
-      document.getElementById('dlg-title').textContent = `Nova Operação — ${cfg.titulo}`; document.getElementById('dlg-descricao').textContent = cfg.descricao; document.getElementById('dlg-icon-box').className = `modal-icon-box ${cfg.classeIcone}`;
-      document.getElementById('dlg-icon').className = `fa-solid ${cfg.icone}`; document.getElementById('dlg-codigo').value = `CGT-${101 + operacoes.length}`;
-      document.getElementById('dlg-carga').value = '';
-      document.getElementById('dlg-parceiro').value = '';
-      atualizarSimulacaoDialogo();
-      document.getElementById('modal-dialog').classList.add('open');
-    }
-
-    function fecharDialogoModal() { document.getElementById('modal-dialog').classList.remove('open'); }
-    function fecharSeClicarFora(e) { if (e.target.id === 'modal-dialog') fecharDialogoModal(); }
-
-    function calcularDistanciaKm(lat1, lon1, lat2, lon2, modal) {
-      if (lat1 === lat2 && lon1 === lon2) return 85;
-      const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
-      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
-      const fatorRota = modal === 'aereo' ? 1.05 : (modal === 'maritimo' ? 1.25 : 1.18);
-      return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * fatorRota);
-    }
-
-    function atualizarSimulacaoDialogo() {
-      const modal = document.getElementById('dlg-modal-tipo').value;
-      const cfg = CONFIG_MODAIS[modal];
-      const origem = document.getElementById('dlg-origem').value.split('|');
-      const destino = document.getElementById('dlg-destino').value.split('|');
-      const peso = parseFloat(document.getElementById('dlg-peso').value) || 0.1;
-      const dist = calcularDistanciaKm(parseFloat(origem[1]), parseFloat(origem[2]), parseFloat(destino[1]), parseFloat(destino[2]), modal);
-      const prazoDias = Math.max(1, Math.ceil(dist / cfg.velocidadeMediaKmDia));
-      const custo = cfg.taxaFixa + (dist * peso * cfg.tarifaTonKm);
-      document.getElementById('sim-distancia').textContent = `${dist.toLocaleString('pt-BR')} km`; document.getElementById('sim-prazo').textContent = `${prazoDias} ${prazoDias === 1 ? 'dia' : 'dias'}`; document.getElementById('sim-custo').textContent = formatarMoeda(custo); return { dist, prazoDias, custo }; }  function salvarNovaOperacao(e) { e.preventDefault(); const modal = document.getElementById('dlg-modal-tipo').value; const codigo = document.getElementById('dlg-codigo').value.trim().toUpperCase(); const parceiro = document.getElementById('dlg-parceiro').value.trim(); const carga = document.getElementById('dlg-carga').value.trim(); const peso = parseFloat(document.getElementById('dlg-peso').value) \vert{}\vert{} 1; const origemParts = document.getElementById('dlg-origem').value.split('\vert{}'); const destinoParts = document.getElementById('dlg-destino').value.split('\vert{}'); const status = document.getElementById('dlg-status').value; const { dist, prazoDias, custo } = atualizarSimulacaoDialogo();  const novaOp = { id: Date.now(), codigo, modal, origemNome: origemParts[0], origemCoords: [parseFloat(origemParts[1]), parseFloat(origemParts[2])], destinoNome: destinoParts[0], destinoCoords: [parseFloat(destinoParts[1]), parseFloat(destinoParts[2])], carga, peso, distancia: dist, prazoDias, custo, parceiro, status }; operacoes.unshift(novaOp); salvarDados(); fecharDialogoModal(); filtroAtual = 'todos'; atualizarBotoesFiltro(); atualizarInterface(); focarRotaNoMapa(novaOp.id); mostrarAviso(`Operação <strong>${codigo}</strong> adicionada ao mapa!`);
+      document.getElementById('dlg-title').textContent = `Nova Operação — ${cfg.titulo}`;
+      document.getElementById('dlg-descricao').textContent = cfg.descricao;
+      document.getElementById('dlg-icon-box').className = `modal-icon-box ${cfg.classeIcone}`; document.getElementById('dlg-icon').className = `fa-solid ${cfg.icone}`;
+      document.getElementById('dlg-codigo').value = `CGT-${101 + operacoes.length}`; document.getElementById('dlg-carga').value = ''; document.getElementById('dlg-parceiro').value = ''; atualizarSimulacaoDialogo(); document.getElementById('modal-dialog').classList.add('open'); filtrarMapa(modalKey); }  function fecharDialogoModal() { document.getElementById('modal-dialog').classList.remove('open'); }  function salvarNovaOperacao(e) { e.preventDefault(); const modal = document.getElementById('dlg-modal-tipo').value; const codigo = document.getElementById('dlg-codigo').value.trim().toUpperCase(); const parceiro = document.getElementById('dlg-parceiro').value.trim(); const carga = document.getElementById('dlg-carga').value.trim(); const peso = parseFloat(document.getElementById('dlg-peso').value) \vert{}\vert{} 1; const origemParts = document.getElementById('dlg-origem').value.split('\vert{}'); const destinoParts = document.getElementById('dlg-destino').value.split('\vert{}'); const status = document.getElementById('dlg-status').value; const { dist, prazoDias, custo } = atualizarSimulacaoDialogo();  const novaOp = { id: Date.now(), codigo, modal, origemNome: origemParts[0], origemCoords: [parseFloat(origemParts[1]), parseFloat(origemParts[2])], destinoNome: destinoParts[0], destinoCoords: [parseFloat(destinoParts[1]), parseFloat(destinoParts[2])], carga, peso, distancia: dist, prazoDias, custo, parceiro, status };  operacoes.unshift(novaOp); salvarDados(); fecharDialogoModal(); filtrarMapa('todos'); focarRotaNoMapa(novaOp.id); mostrarAviso(`Operação <strong>${codigo}</strong> adicionada ao mapa!`);
     }
 
     function inicializarMapa() {
       if (typeof L !== 'undefined') {
         try {
           map = L.map('map').setView([-14.2, -47.9], 4);
-          L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { attribution: '&copy; OpenStreetMap', maxZoom: 18 }).addTo(map);
+          L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; OpenStreetMap',
+            maxZoom: 18
+          }).addTo(map);
           camadaRotas = L.layerGroup().addTo(map);
           return;
-        } catch (err) { map = null; }
+        } catch (err) {
+          map = null;
+        }
       }
       renderizarMapaVetorial(operacoes);
     }
@@ -370,75 +963,154 @@
     function renderizarMapaVetorial(lista) {
       const mapEl = document.getElementById('map');
       if (!mapEl) return;
-      const proj = (lat, lon) => [Math.max(20, Math.min(780, ((lon + 74) / 40) * 760 + 20)), Math.max(20, Math.min(380, ((lat - 5) / -39) * 360 + 20))];
-      let svg = `<svg viewBox="0 0 800 400" style="width:100%;height:100%;background:#040711;"><text x="16" y="24" fill="#7dd3fc" font-size="12">RADAR MULTIMODAL — CONECTAONE GESTÃO TMS</text>`;
+      const proj = (lat, lon) => [
+        Math.max(30, Math.min(760, ((lon + 74) / 40) * 760 + 20)),
+        Math.max(35, Math.min(365, ((lat - 5) / -39) * 360 + 20))
+      ];
+      let svg = `<svg viewBox="0 0 800 390" style="width:100%;height:100%;background:#040711;">`;
+      svg += `<text x="16" y="24" fill="#7dd3fc" font-size="12">RADAR MULTIMODAL — CONECTAONE GESTÃO TMS</text>`;
       lista.forEach(op => {
         const cfg = CONFIG_MODAIS[op.modal];
         const [x1, y1] = proj(op.origemCoords[0], op.origemCoords[1]);
         const [x2, y2] = proj(op.destinoCoords[0], op.destinoCoords[1]);
-        svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${cfg.cor}" stroke-width="3" />
-                <circle cx="${x1}" cy="${y1}" r="5" fill="#10b981" />
-                <circle cx="${x2}" cy="${y2}" r="6" fill="${cfg.cor}" />
-                <text x="${x2 + 8}" y="${y2 + 4}" fill="#fff" font-size="11">${op.codigo}</text>`; }); svg += `</svg>`; mapEl.innerHTML = svg; }  function desenharRotasNoMapa(lista) { if (!map \vert{}\vert{} !camadaRotas) { renderizarMapaVetorial(lista); return; } camadaRotas.clearLayers(); const pontos = []; lista.forEach(op => { const cfg = CONFIG_MODAIS[op.modal]; const p1 = op.origemCoords, p2 = op.destinoCoords; pontos.push(p1, p2); const linha = L.polyline([p1, p2], { color: cfg.cor, weight: 4, opacity: 0.9 }).addTo(camadaRotas); linha.bindPopup(`<b>${op.codigo} — ${cfg.titulo}</b><br>${op.origemNome} → ${op.destinoNome}<br>Carga:${op.carga} (${op.peso}t)<br>Custo:${formatarMoeda(op.custo)}`);
-        L.circleMarker(p1, { radius: 6, fillColor: '#10b981', color: '#fff', weight: 2, fillOpacity: 1 }).addTo(camadaRotas);
-        L.circleMarker(p2, { radius: 7, fillColor: cfg.cor, color: '#fff', weight: 2, fillOpacity: 1 }).addTo(camadaRotas);
+        svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${cfg.cor}" stroke-width="3" />`;
+        svg += `<circle cx="${x1}" cy="${y1}" r="5" fill="#10b981" />`;
+        svg += `<circle cx="${x2}" cy="${y2}" r="6" fill="${cfg.cor}" />`;
+        svg += `<text x="${x2 + 8}" y="${y2 + 4}" fill="#fff" font-size="11">${op.codigo}</text>`;
       });
-      if (pontos.length > 0) map.fitBounds(L.latLngBounds(pontos), { padding: [40, 40] });
+      svg += `</svg>`;
+      mapEl.innerHTML = svg;
     }
 
-    function focarRotaNoMapa(id) {
-      const op = operacoes.find(item => item.id === id);
-      if (!op) return;
-      if (map) map.fitBounds(L.latLngBounds([op.origemCoords, op.destinoCoords]), { padding: [60, 60] });
-      document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    function filtrarMapa(modal) { filtroAtual = modal; atualizarBotoesFiltro(); atualizarInterface(); }
-
-    function atualizarBotoesFiltro() {
-      document.querySelectorAll('.filter-pills .btn').forEach(b => b.classList.remove('active-filter'));
-      const btn = document.getElementById(`filtro-${filtroAtual}`); if (btn) btn.classList.add('active-filter'); }  function atualizarInterface() { const filtradas = filtroAtual === 'todos' ? operacoes : operacoes.filter(o => o.modal === filtroAtual); const totalOps = filtradas.length; const emTransito = filtradas.filter(o => o.status === 'Em Trânsito').length; const pesoTotal = filtradas.reduce((acc, o) => acc + o.peso, 0); const custoTotal = filtradas.reduce((acc, o) => acc + o.custo, 0); const custoMedio = totalOps > 0 ? custoTotal / totalOps : 0;  document.getElementById('kpi-total-ops').textContent = totalOps; document.getElementById('kpi-em-transito').textContent = `${emTransito} em trânsito`;
+    function desenharRotasNoMapa(lista) {
+      if (!map || !camadaRotas) {
+        renderizarMapaVetorial(lista);
+        return;
+      }
+      camadaRotas.clearLayers();
+      const pontos = [];
+      lista.forEach(op => {
+        const cfg = CONFIG_MODAIS[op.modal];
+        const p1 = op.origemCoords;
+        const p2 = op.destinoCoords;
+        pontos.push(p1, p2);
+        const linha = L.polyline([p1, p2], {
+          color: cfg.cor,
+          weight: 4,
+          opacity: 0.9
+        }).addTo(camadaRotas);
+        linha.bindPopup(
+          `<b>${op.codigo} —${cfg.titulo}</b><br>` +
+          `${op.origemNome} →${op.destinoNome}<br>` +
+          `Carga: ${op.carga} (${op.peso}t)<br>` +
+          `Custo: ${formatarMoeda(op.custo)}` ); L.circleMarker(p1, { radius: 6, fillColor: '#10b981', color: '#fff', weight: 2, fillOpacity: 1 }).addTo(camadaRotas); L.circleMarker(p2, { radius: 7, fillColor: cfg.cor, color: '#fff', weight: 2, fillOpacity: 1 }).addTo(camadaRotas); }); if (pontos.length > 0) { map.fitBounds(L.latLngBounds(pontos), { padding: [40, 40] }); } }  function focarRotaNoMapa(id) { const op = operacoes.find(item => item.id === id); if (!op) return; if (map) { map.fitBounds(L.latLngBounds([op.origemCoords, op.destinoCoords]), { padding: [60, 60] }); } document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' }); }  function filtrarMapa(modal) { filtroAtual = modal; document.querySelectorAll('.filter-pills .btn').forEach(btn => { btn.classList.toggle('active-filter', btn.dataset.filter === modal); }); atualizarInterface(); }  function atualizarInterface() { const filtradas = filtroAtual === 'todos' ? operacoes : operacoes.filter(o => o.modal === filtroAtual);  const totalOps = filtradas.length; const emTransito = filtradas.filter(o => o.status === 'Em Trânsito').length; const pesoTotal = filtradas.reduce((acc, o) => acc + o.peso, 0); const custoTotal = filtradas.reduce((acc, o) => acc + o.custo, 0); const custoMedio = totalOps > 0 ? custoTotal / totalOps : 0;  document.getElementById('kpi-total-ops').textContent = totalOps; document.getElementById('kpi-em-transito').textContent = `${emTransito} em trânsito`;
       document.getElementById('kpi-peso-total').textContent = `${pesoTotal.toLocaleString('pt-BR')} t`; document.getElementById('kpi-custo-total').textContent = formatarMoeda(custoTotal); document.getElementById('kpi-custo-medio').textContent = `Média: ${formatarMoeda(custoMedio)}`;
 
       const tbodyOps = document.getElementById('tabela-operacoes');
       const tbodyDocs = document.getElementById('tabela-documentos');
       const tbodyParc = document.getElementById('tabela-parceiros');
-      tbodyOps.innerHTML = ''; tbodyDocs.innerHTML = ''; tbodyParc.innerHTML = '';
+      tbodyOps.innerHTML = '';
+      tbodyDocs.innerHTML = '';
+      tbodyParc.innerHTML = '';
 
       filtradas.forEach(op => {
         const cfg = CONFIG_MODAIS[op.modal];
-        const statusClass = op.status === 'Entregue' ? 'status-entregue' : (op.status === 'Em Trânsito' ? 'status-transito' : 'status-aguardando');
-        tbodyOps.innerHTML += `
-          <tr>
-            <td><strong>${op.codigo}</strong></td>
-            <td><span class="badge" style="background:${cfg.cor}22; color:${cfg.cor};">${cfg.titulo.replace('Transporte ', '')}</span></td>
-            <td>${op.origemNome.split(' (')[0]} →${op.destinoNome.split(' (')[0]}</td>
-            <td>${op.carga} (${op.peso}t)</td>
-            <td>${op.distancia} km / ${op.prazoDias}d</td>
-            <td><strong style="color:#34d399;">${formatarMoeda(op.custo)}</strong></td>
-            <td><span class="badge ${statusClass}" style="cursor:pointer;" onclick="alternarStatus(${op.id})">${op.status}</span></td>
-            <td>
-              <div class="action-icons">
-                <button type="button" class="icon-btn" onclick="focarRotaNoMapa(${op.id})"><i class="fa-solid fa-location-crosshairs"></i></button>
-                <button type="button" class="icon-btn" onclick="baixarPDFIndividual(${op.id})"><i class="fa-solid fa-file-pdf"></i></button>
-                <button type="button" class="icon-btn" onclick="compartilharPDFOperacao(${op.id}, 'whatsapp')"><i class="fa-brands fa-whatsapp"></i></button>
-                <button type="button" class="icon-btn" onclick="compartilharPDFOperacao(${op.id}, 'email')"><i class="fa-solid fa-envelope"></i></button>
-                <button type="button" class="icon-btn" onclick="excluirOperacao(${op.id})"><i class="fa-solid fa-trash"></i></button>
-              </div>
-            </td>
-          </tr>`;
-        tbodyDocs.innerHTML += `
-          <tr>
-            <td><strong>${op.codigo}</strong></td><td>${cfg.titulo}</td>
-            <td>${cfg.doc} #${1000 + (op.id % 8999)}</td><td>Manifesto Digital</td>
-            <td><span class="badge status-entregue">Autorizado</span></td>
-            <td><button type="button" class="btn btn-pdf" style="padding:4px 10px;font-size:0.78rem;" onclick="baixarPDFIndividual(${op.id})">Baixar PDF</button></td>
-          </tr>`;
-        tbodyParc.innerHTML += `
-          <tr>
-            <td><strong>${op.parceiro}</strong></td><td>${cfg.titulo}</td>
-            <td>${op.origemNome.split(' (')[0]} →${op.destinoNome.split(' (')[0]}</td>
-            <td>${formatarMoeda(op.custo)}</td>
-            <td>
-              <button type="button" class="btn btn-success" style="padding:4px 9px;font-size:0.76rem;" onclick="compartilharPDFOperacao(${op.id}, 'whatsapp')">WhatsApp</button>
-              <button type="button" class="btn btn-primary" style="padding:4px 9px;font-size:0.
+        const statusClass = op.status === 'Entregue'
+          ? 'status-entregue'
+          : (op.status === 'Em Trânsito' ? 'status-transito' : 'status-aguardando');
+        const origemCurta = op.origemNome.split(' (')[0];
+        const destinoCurto = op.destinoNome.split(' (')[0];
+
+        const trOp = document.createElement('tr');
+        trOp.innerHTML = `
+          <td><strong>${op.codigo}</strong></td>
+          <td><span class="badge" style="background:${cfg.cor}22;color:${cfg.cor};">${cfg.titulo.replace('Transporte ', '')}</span></td>
+          <td>${origemCurta} →${destinoCurto}</td>
+          <td>${op.carga} (${op.peso}t)</td>
+          <td>${op.distancia} km / ${op.prazoDias}d</td>
+          <td><strong style="color:#34d399;">${formatarMoeda(op.custo)}</strong></td>
+          <td><span class="badge ${statusClass}" data-action="status" data-id="${op.id}" style="cursor:pointer;">${op.status}</span></td>
+          <td>
+            <div class="action-icons">
+              <button type="button" class="icon-btn" data-action="mapa" data-id="${op.id}" title="Ver no mapa"><i class="fa-solid fa-location-crosshairs"></i></button>
+              <button type="button" class="icon-btn" data-action="pdf" data-id="${op.id}" title="Baixar PDF"><i class="fa-solid fa-file-pdf"></i></button>
+              <button type="button" class="icon-btn" data-action="wa" data-id="${op.id}" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></button>
+              <button type="button" class="icon-btn" data-action="email" data-id="${op.id}" title="E-mail"><i class="fa-solid fa-envelope"></i></button>
+              <button type="button" class="icon-btn" data-action="del" data-id="${op.id}" title="Excluir"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </td>`;
+        tbodyOps.appendChild(trOp);
+
+        const trDoc = document.createElement('tr');
+        trDoc.innerHTML = `
+          <td><strong>${op.codigo}</strong></td>
+          <td>${cfg.titulo}</td>
+          <td>${cfg.doc} #${1000 + (op.id % 8999)}</td>
+          <td>Manifesto Digital</td>
+          <td><span class="badge status-entregue">Autorizado</span></td>
+          <td><button type="button" class="btn btn-pdf" data-action="pdf" data-id="${op.id}" style="padding:4px 10px;font-size:0.78rem;">Baixar PDF</button></td>`;
+        tbodyDocs.appendChild(trDoc);
+
+        const trParc = document.createElement('tr');
+        trParc.innerHTML = `
+          <td><strong>${op.parceiro}</strong></td>
+          <td>${cfg.titulo}</td>
+          <td>${origemCurta} →${destinoCurto}</td>
+          <td>${formatarMoeda(op.custo)}</td>
+          <td>
+            <button type="button" class="btn btn-success" data-action="wa" data-id="${op.id}" style="padding:4px 9px;font-size:0.76rem;">WhatsApp</button>
+            <button type="button" class="btn btn-primary" data-action="email" data-id="${op.id}" style="padding:4px 9px;font-size:0.76rem;">E-mail</button>
+          </td>`;
+        tbodyParc.appendChild(trParc);
+      });
+
+      desenharRotasNoMapa(filtradas);
+    }
+
+    function construirDocumentoPDF(listaOps, tituloRelatorio) {
+      if (!window.jspdf || !window.jspdf.jsPDF) return null;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFillColor(4, 7, 17);
+      doc.rect(0, 0, 210, 30, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(15);
+      doc.text('CONECTAONE GESTÃO TMS — SISTEMA MULTIMODAL', 14, 14);
+      doc.setFontSize(9);
+      doc.text('Todos os modais. Uma única conexão.', 14, 22);
+      doc.setTextColor(15, 23, 42);
+      doc.setFontSize(12);
+      doc.text(tituloRelatorio.replace(/→/g, '->'), 14, 42);
+
+      if (typeof doc.autoTable === 'function') {
+        doc.autoTable({
+          startY: 48,
+          head: [['Código', 'Modal', 'Rota', 'Carga', 'Custo', 'Status']],
+          body: listaOps.map(op => [
+            op.codigo,
+            CONFIG_MODAIS[op.modal].titulo.replace('Transporte ', ''),
+            `${op.origemNome.split(' (')[0]} -> ${op.destinoNome.split(' (')[0]}`, `${op.carga} (${op.peso}t)`, formatarMoeda(op.custo), op.status ]), headStyles: { fillColor: [2, 132, 199] } }); } return doc; }  async function processarEnvioOuDownloadPDF(doc, nomeArquivo, canal, assunto, mensagemTexto) { if (!doc) { if (canal === 'whatsapp') { window.open(`https://wa.me/?text=${encodeURIComponent(mensagemTexto)}`, '_blank');
+        } else if (canal === 'email') {
+          window.location.href = `mailto:?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(mensagemTexto)}`;
+        } else {
+          window.print();
+        }
+        return;
+      }
+
+      const pdfBlob = doc.output('blob');
+      const pdfFile = new File([pdfBlob], nomeArquivo, { type: 'application/pdf' });
+
+      if ((canal === 'whatsapp' || canal === 'email') && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+        try {
+          await navigator.share({ title: assunto, text: mensagemTexto, files: [pdfFile] });
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+
+      doc.save(nomeArquivo);
+      if (canal === 'whatsapp') {
+        const textoFinal = `${mensagemTexto}\n\nPDF baixado:${nomeArquivo}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(textoFinal)}`, '_blank'); } else if (canal === 'email') { window.location.href = `mailto:?subject=${encode
